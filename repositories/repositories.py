@@ -1,4 +1,5 @@
 from models.models import Aluno
+from database import db
 
 class AlunoRepository():
     @staticmethod

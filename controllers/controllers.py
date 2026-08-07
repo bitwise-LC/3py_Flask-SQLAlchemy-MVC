@@ -38,7 +38,7 @@ class AlunoController():
         if not curso:
             return jsonify({"erro": "Curso obrigatório"}), 400
 
-        aluno = AlunoService.cadastra_aluno(
+        aluno = AlunoServices.cadastra_aluno(
             nome = dados["nome"],
             idade = idade,
             email = email,
