@@ -10,15 +10,19 @@ class AlunoRepository():
         return Aluno.query.filter(id = aluno_id).first()
 
     @staticmethod
-    def cadastra_um(dados):
-        aluno = Aluno()
-
-        aluno.nome = dados["nome"]
-        aluno.idade = idade
-        aluno.email = email
-        aluno.curso = curso
-        aluno.ativo = True
-
+    def cadastrar_aluno(dados):
+        aluno = Aluno(
+            nome=dados['nome'],
+            idade=dados['idade'],
+            email=dados['email'],
+            curso=dados['curso'],
+            ativo=dados['ativo']
+        )
         db.session.add(aluno)
         db.session.commit()
         return aluno
+
+    @staticmethod
+    def pesquisa_email(email):
+        email = Aluno.query.filter_by(email=email).first()
+        return email

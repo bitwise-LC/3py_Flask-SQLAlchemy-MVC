@@ -1,6 +1,7 @@
 from repositories.repositories import AlunoRepository
 
 class AlunoServices():
+    @staticmethod
     def consulta_alunos():
         alunos = AlunoRepository.consulta_tudo()
 
@@ -18,6 +19,11 @@ class AlunoServices():
             })
         return resultado
 
-    def cadastra_aluno(dados):
-        return AlunoRepository.cadastra_um(dados)
-        
+    @staticmethod
+    def cadastra_aluno(**kwargs):
+        aluno = AlunoRepository.cadastrar_aluno(kwargs)
+        return aluno
+
+    @staticmethod
+    def consultar_email(email):
+        return AlunoRepository.pesquisa_email(email)

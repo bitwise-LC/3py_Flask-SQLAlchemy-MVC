@@ -31,14 +31,20 @@ class AlunoController():
             return jsonify({"erro": "Email obrigatório"}), 400
         if "@" not in email:
             return jsonify({"erro": "Email inválido"}), 400
-        existe = Aluno.query.filter_by(email=email).first()
+        existe = AlunoServices.consultar_email(email)
         if existe:
             return jsonify({"erro": "Email já cadastrado"}), 400
         curso = dados.get("curso")
         if not curso:
             return jsonify({"erro": "Curso obrigatório"}), 400
 
-        aluno = AlunoServices.cadastra_aluno(dados)
+        aluno = AlunoService.cadastra_aluno(
+            nome = dados["nome"],
+            idade = idade,
+            email = email,
+            curso = curso,
+            ativo = True
+        )
 
         return jsonify({
             "mensagem": "Aluno cadastrado",
