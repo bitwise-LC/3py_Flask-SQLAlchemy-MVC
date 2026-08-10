@@ -27,3 +27,37 @@ class AlunoServices():
     @staticmethod
     def consultar_email(email):
         return AlunoRepository.pesquisa_email(email)
+
+    @staticmethod
+    def atualiza_aluno(id, **kwargs):
+        aluno = AlunoRepository.atualizar_aluno(id, kwargs)
+        return aluno
+
+    @staticmethod
+    def exclui_aluno(id):
+        aluno = AlunoRepository.excluir_aluno(id)
+        return aluno
+
+    @staticmethod
+    def ativa_aluno(id):
+        aluno = AlunoRepository.ativar_aluno(id)
+        return aluno
+
+    @staticmethod
+    def desativa_aluno(id):
+        aluno = AlunoRepository.desativar_aluno(id)
+        return aluno
+
+    @staticmethod
+    def gera_estatisticas():
+        total = AlunoRepository.conta_total_alunos()
+        ativos = AlunoRepository.conta_alunos_ativos()
+        inativos = total - ativos
+        cursos = AlunoRepository.conta_cursos()
+        estatisticas = {
+            "total_alunos": total,
+            "alunos_ativos": ativos,
+            "alunos_inativos": inativos,
+            "total_cursos": cursos
+        }
+        return estatisticas

@@ -27,3 +27,54 @@ class AlunoRepository():
     def pesquisa_email(email):
         email = Aluno.query.filter_by(email=email).first()
         return email
+
+    @staticmethod
+    def atualizar_aluno(id, dados):
+        aluno = Aluno.query.filter_by(id=id).first()
+        if not aluno:
+            return None
+        aluno.nome = dados['nome']
+        aluno.idade = dados['idade']
+        aluno.email = dados['email']
+        aluno.curso = dados['curso']
+        db.session.commit()
+        return aluno
+    
+    @staticmethod
+    def excluir_aluno(id):
+        aluno = Aluno.query.filter_by(id=id).first()
+        if not aluno:
+            return None
+        db.session.delete(aluno)
+        db.session.commit()
+        return aluno
+
+    @staticmethod
+    def ativar_aluno(id):
+        aluno = Aluno.query.filter_by(id=id).first()
+        if not aluno:
+            return None
+        aluno.ativo = True
+        db.session.commit()
+        return aluno
+
+    @staticmethod
+    def desativar_aluno(id):
+        aluno = Aluno.query.filter_by(id=id).first()
+        if not aluno:
+            return None
+        aluno.ativo = False
+        db.session.commit()
+        return aluno
+
+    @staticmethod
+    def conta_total_alunos():
+        return Aluno.query.count()
+
+    @staticmethod
+    def conta_alunos_ativos():
+        return Aluno.query.filter_by(ativo=True).count()
+    
+    @staticmethod
+    def conta_cursos():
+        return db.session.query(Aluno.curso).distinct().count()
