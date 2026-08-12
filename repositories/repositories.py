@@ -3,12 +3,21 @@ from database import db
 
 class AlunoRepository():
     @staticmethod
-    def consulta_tudo():
+    def consulta_tudo(nome=None, curso=None, ativo=None):
+        if nome:
+            return Aluno.query.filter(Aluno.nome.like(f"%{nome}%")).order_by(Aluno.nome).all()
+        elif curso:
+            return Aluno.query.filter_by(curso=curso).order_by(Aluno.nome).all()
+        elif ativo is not None:
+            if ativo.lower() == "true":
+                return Aluno.query.filter_by(ativo=True).order_by(Aluno.nome).all()
+            else:
+                return Aluno.query.filter_by(ativo=False).order_by(Aluno.nome).all()
         return Aluno.query.order_by(Aluno.nome).all()
 
     @staticmethod
     def consulta_um(aluno_id):
-        return Aluno.query.filter(id = aluno_id).first()
+        return Aluno.query.filter_by(id=aluno_id).first()
 
     @staticmethod
     def cadastrar_aluno(dados):

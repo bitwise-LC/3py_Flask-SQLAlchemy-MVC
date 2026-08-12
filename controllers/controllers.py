@@ -3,6 +3,7 @@ from services.services import AlunoServices
 
 class AlunoController():
 
+    @staticmethod
     def valida_dados(dados):
         if not dados:
             return jsonify({"erro": "JSON inválido"}), 400
@@ -31,15 +32,18 @@ class AlunoController():
         
     @staticmethod
     def listar():
-        resultado = AlunoServices.consulta_alunos()
+        nome = request.args.get("nome")
+        curso = request.args.get("curso")
+        ativo = request.args.get("ativo")
+        resultado = AlunoServices.consulta_alunos(nome=nome, curso=curso, ativo=ativo)
         return jsonify(resultado)
 
     @staticmethod
     def cadastrar():
         dados = request.json
         valida_dados = AlunoController.valida_dados(dados)
-        if not valida_dados:
-            return jsonify({"erro": "Não foi possível validar os dados"}), 400
+        if valida_dados is not True:
+            return valida_dados
 
         aluno = AlunoServices.cadastra_aluno(
             nome=dados["nome"],
@@ -54,11 +58,12 @@ class AlunoController():
             "id": aluno.id
         })
 
+    @staticmethod
     def atualizar(id):
         dados = request.json
         valida_dados = AlunoController.valida_dados(dados)
-        if not valida_dados:
-            return jsonify({"erro": "Não foi possível validar os dados"}), 400
+        if valida_dados is not True:
+            return valida_dados
 
         aluno = AlunoServices.atualiza_aluno(
             id=id,
@@ -76,6 +81,7 @@ class AlunoController():
             "id": aluno.id
         })
 
+    @staticmethod
     def excluir(id):
         aluno = AlunoServices.exclui_aluno(id)
         if not aluno:
@@ -85,6 +91,7 @@ class AlunoController():
             "id": aluno.id
         })
 
+    @staticmethod
     def ativar(id):
         aluno = AlunoServices.ativa_aluno(id)
         if not aluno:
@@ -94,6 +101,7 @@ class AlunoController():
             "id": aluno.id
         })
 
+    @staticmethod
     def desativar(id):
         aluno = AlunoServices.desativa_aluno(id)
         if not aluno:
@@ -103,6 +111,7 @@ class AlunoController():
             "id": aluno.id
         })
 
+    @staticmethod
     def estatisticas():
         estatisticas = AlunoServices.gera_estatisticas()
         return jsonify(estatisticas)

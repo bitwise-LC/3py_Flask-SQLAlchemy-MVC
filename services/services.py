@@ -2,8 +2,8 @@ from repositories.repositories import AlunoRepository
 
 class AlunoServices():
     @staticmethod
-    def consulta_alunos():
-        alunos = AlunoRepository.consulta_tudo()
+    def consulta_alunos(nome=None, curso=None, ativo=None):
+        alunos = AlunoRepository.consulta_tudo(nome=nome, curso=curso, ativo=ativo)
 
         resultado = []
 
@@ -56,8 +56,8 @@ class AlunoServices():
         cursos = AlunoRepository.conta_cursos()
         estatisticas = {
             "total_alunos": total,
-            "alunos_ativos": ativos,
-            "alunos_inativos": inativos,
-            "total_cursos": cursos
+            "ativos": ativos,
+            "inativos": inativos,
+            "cursos": cursos
         }
         return estatisticas
