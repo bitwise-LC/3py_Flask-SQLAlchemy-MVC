@@ -1,5 +1,5 @@
 from flask import jsonify, request
-from services.services import AlunoServices
+from services.usuario_service import AlunoServices
 
 class AlunoController():
 

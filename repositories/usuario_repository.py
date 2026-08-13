@@ -1,4 +1,4 @@
-from models.models import Aluno
+from models.usuario import Aluno
 from database import db
 
 class AlunoRepository():

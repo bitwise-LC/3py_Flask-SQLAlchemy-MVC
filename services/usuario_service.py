@@ -1,4 +1,4 @@
-from repositories.repositories import AlunoRepository
+from repositories.usuario_repository import AlunoRepository
 
 class AlunoServices():
     @staticmethod
