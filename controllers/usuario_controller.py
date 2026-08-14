@@ -1,117 +1,144 @@
 from flask import jsonify, request
-from services.usuario_service import AlunoServices
+from services.usuario_service import UsuarioServices
 
-class AlunoController():
-
+class UsuarioController():
     @staticmethod
     def valida_dados(dados):
         if not dados:
             return jsonify({"erro": "JSON inválido"}), 400
-        if len(dados.get("nome", "")) < 3:
-            return jsonify({"erro": "Nome inválido"}), 400
-        idade = dados.get("idade")
-        if idade is None:
-            return jsonify({"erro": "Idade obrigatória"}), 400
-        if idade < 5:
-            return jsonify({"erro": "Idade mínima é 5 anos"}), 400
-        if idade > 120:
-            return jsonify({"erro": "Idade inválida"}), 400
-        email = dados.get("email")
-        if not email:
-            return jsonify({"erro": "Email obrigatório"}), 400
-        if "@" not in email:
-            return jsonify({"erro": "Email inválido"}), 400
-        curso = dados.get("curso")
-        if not curso:
-            return jsonify({"erro": "Curso obrigatório"}), 400
+
+        if not dados.get("nome"):
+            return jsonify({"erro": "Nome obrigatório"}), 400
+
+        if not dados.get("email"):
+            return jsonify({"erro": "E-mail obrigatório"}), 400
+
+        if "@" not in dados["email"]:
+            return jsonify({"erro": "E-mail inválido"}), 400
+
+        if not dados.get("setor"):
+            return jsonify({"erro": "Setor obrigatório"}), 400
+
         return True
+
+
         
     @staticmethod
     def index():
         return "Hello World!"
+
+
         
     @staticmethod
     def listar():
-        nome = request.args.get("nome")
-        curso = request.args.get("curso")
-        ativo = request.args.get("ativo")
-        resultado = AlunoServices.consulta_alunos(nome=nome, curso=curso, ativo=ativo)
-        return jsonify(resultado)
+        return jsonify(UsuarioServices.consulta_usuarios()), 200
+
+
 
     @staticmethod
     def cadastrar():
         dados = request.json
-        valida_dados = AlunoController.valida_dados(dados)
+
+        valida_dados = UsuarioController.valida_dados(dados)
+
         if valida_dados is not True:
             return valida_dados
 
-        aluno = AlunoServices.cadastra_aluno(
-            nome=dados["nome"],
-            idade=dados["idade"],
-            email=dados["email"],
-            curso=dados["curso"],
-            ativo=dados.get("ativo", True)
-        )
+        if UsuarioServices.consulta_email(dados["email"]):
+            return jsonify({"erro": "E-mail já cadastrado"}), 409
+
+        try:
+            usuario = (UsuarioServices.cadastra_usuario
+                (
+                    nome=dados["nome"],
+                    email=dados["email"],
+                    setor=dados["setor"]
+                )
+            )
+
+        except Exception:
+            return jsonify({"erro": "Não foi possível cadastrar o usuário"}), 400
 
         return jsonify({
-            "mensagem": "Aluno cadastrado",
-            "id": aluno.id
-        })
+            "mensagem": "Usuário cadastrado",
+            "id": usuario.id
+        }), 200
 
-    @staticmethod
+
+
+    @staticmethod #Pode serrt que op lgica-= a gahy     
     def atualizar(id):
         dados = request.json
-        valida_dados = AlunoController.valida_dados(dados)
+
+        valida_dados = UsuarioController.valida_dados(dados)
+
         if valida_dados is not True:
             return valida_dados
 
-        aluno = AlunoServices.atualiza_aluno(
+        usuario = UsuarioServices.atualiza_usuario(
             id=id,
             nome=dados["nome"],
-            idade=dados["idade"],
             email=dados["email"],
-            curso=dados["curso"]
+            setor=dados["setor"]
         )
 
-        if not aluno:
-            return jsonify({"erro": "Aluno não encontrado"}), 404
+        if not usuario:
+            return jsonify({"erro": "Usuário não encontrado"}), 404
 
         return jsonify({
-            "mensagem": "Aluno atualizado",
-            "id": aluno.id
+            "mensagem": "Usuário atualizado",
+            "id": usuario.id
         })
 
-    @staticmethod
+
+
+    @staticmethod #msm esquemna
     def excluir(id):
-        aluno = AlunoServices.exclui_aluno(id)
-        if not aluno:
-            return jsonify({"erro": "Aluno não encontrado"}), 404
+        usuario = UsuarioServices.exclui_usuario(id)
+
+        if not usuario:
+            return jsonify({"erro": "Usuário não encontrado"}), 404
+        
         return jsonify({
-            "mensagem": "Aluno excluído",
-            "id": aluno.id
+            "mensagem": "Usuário excluído",
+            "id": usuario.id
         })
 
-    @staticmethod
-    def ativar(id):
-        aluno = AlunoServices.ativa_aluno(id)
-        if not aluno:
-            return jsonify({"erro": "Aluno não encontrado"}), 404
-        return jsonify({
-            "mensagem": "Aluno ativado",
-            "id": aluno.id
-        })
+
 
     @staticmethod
-    def desativar(id):
-        aluno = AlunoServices.desativa_aluno(id)
-        if not aluno:
-            return jsonify({"erro": "Aluno não encontrado"}), 404
-        return jsonify({
-            "mensagem": "Aluno desativado",
-            "id": aluno.id
-        })
+    def chamados():
+
+        id = request.args.get("usuario_id")
+
+        if id is None:
+            return jsonify({"erro":"usuario_id obrigatório"}), 400
+
+        usuario = (UsuarioServices.consulta_usuario(id))
+
+        if not usuario:
+            return jsonify({"erro":"Usuário não encontrado"}), 404
+
+        resultado = []
+
+        for chamado in usuario.chamados:
+
+            resultado.append({
+                "id": chamado.id,
+                "titulo": chamado.titulo,
+                "descricao": chamado.descricao,
+                "prioridade": chamado.prioridade,
+                "status": chamado.status,
+                "tecnico": chamado.tecnico,
+                "data_abertura": chamado.data_abertura.strftime("%d/%m/%Y %H:%M"),
+                "usuario_id": chamado.usuario_id
+            })
+
+        return jsonify(resultado), 200
+
+
 
     @staticmethod
     def estatisticas():
-        estatisticas = AlunoServices.gera_estatisticas()
+        estatisticas = UsuarioServices.gera_estatisticas()
         return jsonify(estatisticas)

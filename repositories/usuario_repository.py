@@ -1,89 +1,92 @@
-from models.usuario import Aluno
+from models.usuario import Usuario
 from database import db
 
-class AlunoRepository():
+class UsuarioRepository():
     @staticmethod
-    def consulta_tudo(nome=None, curso=None, ativo=None):
-        if nome:
-            return Aluno.query.filter(Aluno.nome.like(f"%{nome}%")).order_by(Aluno.nome).all()
-        elif curso:
-            return Aluno.query.filter_by(curso=curso).order_by(Aluno.nome).all()
-        elif ativo is not None:
-            if ativo.lower() == "true":
-                return Aluno.query.filter_by(ativo=True).order_by(Aluno.nome).all()
-            else:
-                return Aluno.query.filter_by(ativo=False).order_by(Aluno.nome).all()
-        return Aluno.query.order_by(Aluno.nome).all()
+    def consulta_tudo():
+        return Usuario.query.order_by(Usuario.id).all()
+
+
 
     @staticmethod
-    def consulta_um(aluno_id):
-        return Aluno.query.filter_by(id=aluno_id).first()
+    def consulta_um(usuario_id):
+        return Usuario.query.filter_by(id=usuario_id).first()
 
-    @staticmethod
-    def cadastrar_aluno(dados):
-        aluno = Aluno(
-            nome=dados['nome'],
-            idade=dados['idade'],
-            email=dados['email'],
-            curso=dados['curso'],
-            ativo=dados['ativo']
-        )
-        db.session.add(aluno)
-        db.session.commit()
-        return aluno
+
 
     @staticmethod
     def pesquisa_email(email):
-        email = Aluno.query.filter_by(email=email).first()
-        return email
+        usuario = Usuario.query.filter_by(email=email).first()
+        return usuario
+
+
 
     @staticmethod
-    def atualizar_aluno(id, dados):
-        aluno = Aluno.query.filter_by(id=id).first()
-        if not aluno:
-            return None
-        aluno.nome = dados['nome']
-        aluno.idade = dados['idade']
-        aluno.email = dados['email']
-        aluno.curso = dados['curso']
+    def cadastrar_usuario(dados):
+        usuario = Usuario(
+            nome=dados["nome"],
+            email=dados["email"],
+            setor=dados["setor"]
+        )
+
+        db.session.add(usuario)
         db.session.commit()
-        return aluno
-    
+
+        return usuario
+
+
+
     @staticmethod
-    def excluir_aluno(id):
-        aluno = Aluno.query.filter_by(id=id).first()
-        if not aluno:
+    def atualizar_usuario(id, dados):
+        usuario = Usuario.query.filter_by(id=id).first()
+
+        if not usuario:
             return None
-        db.session.delete(aluno)
+
+        usuario.nome = dados["nome"]
+        usuario.email = dados["email"]
+        usuario.setor = dados["setor"]
+
         db.session.commit()
-        return aluno
+
+        return usuario
+
+
 
     @staticmethod
-    def ativar_aluno(id):
-        aluno = Aluno.query.filter_by(id=id).first()
-        if not aluno:
+    def excluir_usuario(id):
+        usuario = Usuario.query.filter_by(id=id).first()
+
+        if not usuario:
             return None
-        aluno.ativo = True
+        
+        db.session.delete(usuario)
         db.session.commit()
-        return aluno
+
+        return usuario
+
+
 
     @staticmethod
-    def desativar_aluno(id):
-        aluno = Aluno.query.filter_by(id=id).first()
-        if not aluno:
+    def ativar_usuario(id):
+        usuario = Usuario.query.filter_by(id=id).first()
+        if not usuario:
             return None
-        aluno.ativo = False
+        usuario.ativo = True
         db.session.commit()
-        return aluno
+        return usuario
+
 
     @staticmethod
-    def conta_total_alunos():
-        return Aluno.query.count()
+    def desativar_usuario(id):
+        usuario = Usuario.query.filter_by(id=id).first()
+        if not usuario:
+            return None
+        usuario.ativo = False
+        db.session.commit()
+        return usuario
+
 
     @staticmethod
-    def conta_alunos_ativos():
-        return Aluno.query.filter_by(ativo=True).count()
-    
-    @staticmethod
-    def conta_cursos():
-        return db.session.query(Aluno.curso).distinct().count()
+    def conta_total_usuarios():
+        return Usuario.query.count()
